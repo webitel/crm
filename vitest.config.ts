@@ -47,8 +47,26 @@ export default defineConfig({
 			},
 		},
 		coverage: {
+			// enabled via `npm run test:unit:ci` (--coverage), not by default
 			enabled: false,
-			reporter: 'json',
+			provider: 'v8',
+			reporter: [
+				'text-summary',
+				'json-summary',
+				'json',
+			],
+			reportsDirectory: 'coverage',
+			reportOnFailure: true,
+			// without `include` Vitest only reports files imported by tests,
+			// so untested files would be invisible instead of 0%
+			include: [
+				'src/**/*.{js,ts,vue}',
+			],
+			exclude: [
+				'**/*.d.ts',
+				'**/*.{test,spec,config}.*',
+				'**/{__tests__,tests,test,e2e,gen,gen-wire,locale}/**',
+			],
 		},
 		environment: 'happy-dom',
 		setupFiles: [
