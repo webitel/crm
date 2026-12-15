@@ -103,7 +103,7 @@
           </template>
 
           <template
-            v-for="header in customHeaders"
+            v-for="header in customSlotHeaders"
             #[header.value]="{ item }"
             :key="header.field"
           >
@@ -173,6 +173,7 @@ import {
 	CommunicationType,
 	communicationListFieldByType,
 } from '../../modules/communications/enums/CommunicationType';
+import { headers as contactBaseHeaders } from '../store/_internals/headers';
 
 interface Props {
 	header?: string;
@@ -212,6 +213,13 @@ const {
 	columnResize,
 	columnReorder,
 } = props.tableStore;
+
+// [Claude] custom fields whose slot name matches a base column (e.g. a custom "groups" field) would override that column's slot
+const baseHeaderValues = new Set(contactBaseHeaders.map(({ value }) => value));
+
+const customSlotHeaders = computed(() =>
+	props.customHeaders.filter(({ value }) => !baseHeaderValues.has(value)),
+);
 
 function getGroupItems(item: WebitelContactsContact) {
 	return item.groups?.data?.map(({ group }) => group).filter(Boolean) ?? [];
