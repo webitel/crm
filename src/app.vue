@@ -5,9 +5,16 @@
 
 <script lang="ts" setup>
 import { WtNotificationsBar } from '@webitel/ui-sdk/components';
+import {
+	applyTheme,
+	getCachedTheme,
+} from '@webitel/ui-sdk/modules/Appearance';
 import { onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useAppearanceStore } from './modules/appearance/store/appearanceStore';
 import { useUserinfoStore } from './modules/userinfo/store/userinfoStore';
+
+useAppearanceStore().setTheme(applyTheme(getCachedTheme()));
 
 const { locale, fallbackLocale } = useI18n();
 const { showUserNotifications } = useUserinfoStore();
