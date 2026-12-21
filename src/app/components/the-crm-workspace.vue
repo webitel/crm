@@ -13,6 +13,7 @@
           :logo-href="startPageHref"
         />
         <wt-dark-mode-switcher @changed-mode="setTheme" />
+        <user-notifications-popover />
         <wt-app-navigator
           :apps="apps"
           :current-app="currentApp"
@@ -36,6 +37,10 @@
 import { WtNavigationBar } from '@webitel/ui-sdk/components';
 import { WtApplication } from '@webitel/ui-sdk/enums';
 import { WtDarkModeSwitcher } from '@webitel/ui-sdk/modules/Appearance';
+import {
+	UserNotificationsPopover,
+	useUserNotificationsSocket,
+} from '@webitel/ui-sdk/modules/UserNotificationsList';
 import { storeToRefs } from 'pinia';
 import { computed, inject } from 'vue';
 import { useRoute } from 'vue-router';
@@ -56,6 +61,8 @@ const { setTheme } = useAppearanceStore();
 const navStore = useNavStore();
 const { initializeNav } = navStore;
 const { nav } = storeToRefs(navStore);
+
+useUserNotificationsSocket();
 
 const currentApp = WtApplication.Crm;
 
