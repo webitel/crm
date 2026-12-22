@@ -52,6 +52,7 @@ vi.doMock('axios', () => ({
 	},
 	...mockAxiosInstance,
 	create: vi.fn(() => mockAxiosInstance),
+	isCancel: () => false,
 }));
 
 const axios = axiosMock();
