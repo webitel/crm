@@ -5,10 +5,7 @@
 
 <script lang="ts" setup>
 import { WtNotificationsBar } from '@webitel/ui-sdk/components';
-import {
-	applyTheme,
-	getCachedTheme,
-} from '@webitel/ui-sdk/modules/Appearance';
+import { applyTheme, getCachedTheme } from '@webitel/ui-sdk/modules/Appearance';
 import { onMounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useAppearanceStore } from './modules/appearance/store/appearanceStore';
