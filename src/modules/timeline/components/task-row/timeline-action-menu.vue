@@ -49,7 +49,11 @@ function showInfo() {
 }
 
 function openInHistory() {
-	window.open(`${import.meta.env.VITE_HISTORY_URL}/${props.task.id}`, '_blank');
+	window.open(
+		`${import.meta.env.VITE_HISTORY_URL}/${props.task.id}`,
+		'_blank',
+		'noopener',
+	);
 }
 
 const timelineActionOptions = computed<TimelineActionOption[]>(() => [

@@ -19,7 +19,7 @@
 </template>
 
 <script setup lang="ts">
-import dompurify from 'dompurify';
+import createDOMPurify from 'dompurify';
 import MarkdownIt from 'markdown-it';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -27,6 +27,14 @@ import { useI18n } from 'vue-i18n';
 const md = new MarkdownIt({
 	linkify: true,
 	html: true,
+});
+
+const purifier = createDOMPurify(window);
+
+purifier.addHook('afterSanitizeAttributes', (node) => {
+	if (node.hasAttribute('href')) {
+		node.setAttribute('rel', 'noopener noreferrer');
+	}
 });
 
 const props = defineProps({
@@ -46,7 +54,20 @@ const props = defineProps({
 const { t } = useI18n();
 
 const content = computed(() => {
-	return dompurify.sanitize(md.render(props.body ?? ''));
+	return purifier.sanitize(md.render(props.body ?? ''), {
+		FORBID_TAGS: [
+			'style',
+			'form',
+			'input',
+			'button',
+			'textarea',
+			'select',
+		],
+		FORBID_ATTR: [
+			'action',
+			'formaction',
+		],
+	});
 });
 </script>
 

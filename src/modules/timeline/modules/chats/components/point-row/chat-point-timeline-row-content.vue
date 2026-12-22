@@ -17,8 +17,24 @@
     <article
       v-if="point.text && collapsed"
       class="chat-point-row-content-text chat-point-row-content-text--collapsed"
-      v-html="collapsedText"
-    />
+    >
+      <template
+        v-for="(segment, index) in collapsedSegments"
+        :key="index"
+      >
+        <a
+          v-if="segment.href"
+          class="chat-point-row-content-text__link"
+          :href="segment.href"
+          rel="noopener noreferrer"
+          v-text="segment.text"
+        />
+        <span
+          v-else
+          v-text="segment.text"
+        />
+      </template>
+    </article>
 
     <timeline-row-dropdown-transition
       v-if="textRequiresExpansion"
@@ -26,8 +42,24 @@
       <article
         v-if="point.text && !collapsed"
         class="chat-point-row-content-text"
-        v-html="text"
-      />
+      >
+        <template
+          v-for="(segment, index) in segments"
+          :key="index"
+        >
+          <a
+            v-if="segment.href"
+            class="chat-point-row-content-text__link"
+            :href="segment.href"
+            rel="noopener noreferrer"
+            v-text="segment.text"
+          />
+          <span
+            v-else
+            v-text="segment.text"
+          />
+        </template>
+      </article>
     </timeline-row-dropdown-transition>
 
     <footer
@@ -42,14 +74,15 @@
 </template>
 
 <script setup lang="ts">
-import purify from 'dompurify';
-import linkifyHtml from 'linkify-html';
+import { tokenize } from 'linkifyjs';
 import { computed, ref } from 'vue';
 
 import TimelineRowDropdownTransition from '../../../../components/utils/timeline-row-dropdown-transition.vue';
 import TimelineRowInitiator from '../../../../components/utils/timeline-row-initiator.vue';
 import { TimelineInitiatorType } from '../../../../enums/TimelineInitiatorType.enum';
 import ChatPointTimelineRowFile from './chat-point-timeline-row-file.vue';
+
+const COLLAPSED_TEXT_LENGTH = 100;
 
 const props = defineProps({
 	point: {
@@ -78,24 +111,41 @@ const showFooter = computed(() => {
 	return !!props.point.file;
 });
 
-const text = computed(() => {
-	return props.point.text
-		? purify.sanitize(
-				linkifyHtml(props.point.text, {
-					className: 'chat-point-row-content-text__link',
-				}),
-			)
-		: '';
+const segments = computed(() => {
+	return tokenize(props.point.text || '').map((token) => ({
+		text: token.toString(),
+		href: token.isLink ? token.toHref('http') : null,
+	}));
 });
 
 const textRequiresExpansion = computed(() => {
-	return props.point?.text?.length > 100;
+	return props.point?.text?.length > COLLAPSED_TEXT_LENGTH;
 });
 
-const collapsedText = computed(() => {
-	return textRequiresExpansion.value
-		? `${text.value.slice(0, 100)}...`
-		: text.value;
+const collapsedSegments = computed(() => {
+	if (!textRequiresExpansion.value) return segments.value;
+
+	let remainingLength = COLLAPSED_TEXT_LENGTH;
+	const visibleSegments = segments.value.flatMap((segment) => {
+		const text = segment.text.slice(0, remainingLength);
+		remainingLength -= text.length;
+		return text
+			? [
+					{
+						...segment,
+						text,
+					},
+				]
+			: [];
+	});
+
+	return [
+		...visibleSegments,
+		{
+			text: '...',
+			href: null,
+		},
+	];
 });
 </script>
 

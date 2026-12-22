@@ -74,10 +74,14 @@
           @update:selected="updateSelected"
         >
           <template #name="{ item }">
-            <a
+            <component
+              :is="isAllowedLinkUrl(item?.url) ? 'a' : 'span'"
               class="case-links__link"
-              :href="item?.url"
-              target="_blank"
+              v-bind="
+                isAllowedLinkUrl(item?.url)
+                  ? { href: item.url, target: '_blank', rel: 'noopener noreferrer' }
+                  : {}
+              "
             >
               <wt-icon
                 class="case-links__link-icon"
@@ -86,7 +90,7 @@
               <span>
                 {{ item?.name || item?.url }}
               </span>
-            </a>
+            </component>
           </template>
 
           <template #createdBy="{ item }">
@@ -139,6 +143,7 @@ import { useCasesCardStore } from '../../../../../stores/card/casesCardStore';
 import { useCaseAttachments } from '../../../composables/useCaseAttachments';
 import { AttachmentsTypes } from '../../../enums/AttachmentsTypes';
 import { useCaseLinksDatalistStore } from '../stores/datalist/caseLinksDatalistStore';
+import { isAllowedLinkUrl } from '../utils/isAllowedLinkUrl';
 
 const props = defineProps<{
 	itemId: string;
@@ -398,11 +403,14 @@ async function handleBulkDelete(links) {
   &__link {
     display: flex;
     gap: var(--spacing-xs);
-    color: var(--link-color);
-    cursor: pointer;
 
-    &:hover {
-      color: var(--link--hover-color);
+    &:any-link {
+      color: var(--link-color);
+      cursor: pointer;
+
+      &:hover {
+        color: var(--link--hover-color);
+      }
     }
   }
 
