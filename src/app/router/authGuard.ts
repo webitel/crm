@@ -9,7 +9,11 @@ export const createAuthGuard =
 			// @author @Lear24
 			// remove flag about shown notifications from localStorage
 			onUnauthorized();
-			const desiredUrl = encodeURIComponent(window.location.href);
+			const currentUrl = new URL(window.location.href);
+			if (currentUrl.searchParams.has('accessToken')) {
+				currentUrl.searchParams.delete('accessToken');
+			}
+			const desiredUrl = encodeURIComponent(currentUrl.href);
 			const authUrl = import.meta.env.VITE_AUTH_URL;
 			window.location.href = `${authUrl}?redirectTo=${desiredUrl}`;
 		} else if (to.query.accessToken) {

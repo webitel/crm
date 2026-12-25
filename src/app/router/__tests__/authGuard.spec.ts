@@ -55,6 +55,21 @@ describe('authGuard', () => {
 		expect(localStorage.getItem('access-token')).toBeNull();
 	});
 
+	it('leaves the token out of the redirect address', () => {
+		window.location.href =
+			'https://webitel.test/crm/cases?accessToken=foreign-token&tab=list';
+
+		createAuthGuard()(
+			route({
+				accessToken: 'foreign-token',
+			}),
+		);
+
+		expect(window.location.href).toBe(
+			`${import.meta.env.VITE_AUTH_URL}?redirectTo=${encodeURIComponent('https://webitel.test/crm/cases?tab=list')}`,
+		);
+	});
+
 	it('strips a token from the url without storing it', () => {
 		localStorage.setItem('access-token', 'own-token');
 
