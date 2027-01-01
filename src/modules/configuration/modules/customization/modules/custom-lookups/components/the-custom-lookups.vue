@@ -33,7 +33,8 @@
             <template #search-bar>
               <dynamic-filter-search
                 :filters-manager="filtersManager"
-                single-search-name="q"
+                :is-filters-restoring="isFiltersRestoring"
+                single-search-name="search"
                 @filter:add="addFilter"
                 @filter:update="updateFilter"
                 @filter:delete="deleteFilter"
@@ -157,6 +158,7 @@ const {
 	next,
 	shownHeaders,
 	filtersManager,
+	isFiltersRestoring,
 } = storeToRefs(tableStore);
 
 const {
